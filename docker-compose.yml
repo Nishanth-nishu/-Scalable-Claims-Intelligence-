@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  mlflow_server:
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: mlflow-server
+    ports:
+      - "5000:5000"
+    command: mlflow server --host 0.0.0.0 --port 5000
+
+  ml_api:
+    build: .
+    container_name: distributed-ml-api
+    image: nishanthr23/distributed-ml-pipeline:latest
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow_server:5000
+    depends_on:
+      - mlflow_server
+    volumes:
+      - .:/app
